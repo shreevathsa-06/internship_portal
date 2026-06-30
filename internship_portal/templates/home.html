@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Welcome - Internship Portal{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        background: url('{% static "images/bg.png" %}') no-repeat center center fixed !important;
+        background-size: cover !important;
+    }
+    .hero-container {
+        min-height: 70vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .hero-card {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(10px);
+        padding: 50px;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        max-width: 800px;
+        width: 100%;
+        text-align: center;
+    }
+    .hero-title {
+        font-weight: 800;
+        color: #333;
+        font-size: 3rem;
+        margin-bottom: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .hero-subtitle {
+        color: #555;
+        font-size: 1.2rem;
+        margin-bottom: 30px;
+    }
+    .container {
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+</style>
+
+<div class="hero-container">
+    <div class="hero-card">
+        <h1 class="hero-title">Welcome to the Internship Portal</h1>
+        <p class="hero-subtitle">Connect with top companies, discover amazing internships, and jumpstart your career journey today.</p>
+        {% if not user.is_authenticated %}
+        <div class="d-flex justify-content-center gap-3 mt-4">
+            <a href="{% url 'register' %}" class="btn btn-primary btn-lg"><i class="bi bi-person-plus-fill"></i> Get Started</a>
+            <a href="{% url 'login' %}" class="btn btn-outline-dark btn-lg"><i class="bi bi-box-arrow-in-right"></i> Login</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

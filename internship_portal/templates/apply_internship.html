@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Apply for {{ internship.title }} - Internship Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-lg">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <i class="bi bi-file-earmark-person-fill" style="font-size: 3rem; color: #667eea;"></i>
+                    <h2 class="mt-3">Apply for Internship</h2>
+                    <p class="text-muted">{{ internship.title }} at {{ internship.company.username }}</p>
+                </div>
+                
+                {% if error %}
+                <div class="alert alert-danger" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i> {{ error }}
+                </div>
+                {% endif %}
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <h5 class="mb-3 text-secondary">Contact Information</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="gmail_account" class="form-label">Gmail Account</label>
+                                <input type="email" class="form-control" id="gmail_account" name="gmail_account" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="phone_number" class="form-label">Phone Number</label>
+                                <input type="text" class="form-control" id="phone_number" name="phone_number" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="college" class="form-label">College Name</label>
+                        <input type="text" class="form-control" id="college" name="college" required>
+                    </div>
+
+                    <h5 class="mb-3 mt-4 text-secondary">Academic Details</h5>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="degree_cgpa" class="form-label">Degree CGPA</label>
+                                <input type="number" step="0.01" class="form-control" id="degree_cgpa" name="degree_cgpa" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="puc_diploma_percentage" class="form-label">PUC/Diploma %</label>
+                                <input type="number" step="0.01" class="form-control" id="puc_diploma_percentage" name="puc_diploma_percentage" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="sslc_percentage" class="form-label">SSLC %</label>
+                                <input type="number" step="0.01" class="form-control" id="sslc_percentage" name="sslc_percentage" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">
+                        <i class="bi bi-paperclip"></i> Submit Application
+                    </button>
+                    <a href="{% url 'student_dashboard' %}" class="btn btn-secondary btn-lg w-100 mt-2">
+                        <i class="bi bi-arrow-left"></i> Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

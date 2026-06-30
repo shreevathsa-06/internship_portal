@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard - Internship Portal{% endblock %}
+
+{% block content %}
+<div class="mb-5">
+    <h1><i class="bi bi-person-circle"></i> Welcome, {{ user.first_name|default:user.username }}! 👋</h1>
+    <p class="text-muted">Browse internships and track your applications</p>
+</div>
+
+<!-- Stats -->
+<div class="row mb-5">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <h5><i class="bi bi-briefcase"></i> Total Internships</h5>
+            <div class="number">{{ internships.count }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <h5><i class="bi bi-file-earmark"></i> Applications</h5>
+            <div class="number">{{ total_applications }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <h5><i class="bi bi-star"></i> Shortlisted</h5>
+            <div class="number">{{ shortlisted }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <h5><i class="bi bi-check-circle"></i> Selected</h5>
+            <div class="number">{{ selected }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Available Internships -->
+<h2 class="mb-4"><i class="bi bi-briefcase-fill"></i> Available Internships</h2>
+{% if internships %}
+<div class="row">
+    {% for internship in internships %}
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h5 class="card-title">{{ internship.title }}</h5>
+                        <p class="text-muted mb-0">
+                            <i class="bi bi-building"></i> {{ internship.company.username }}
+                        </p>
+                    </div>
+                </div>
+                <p class="card-text">
+                    <span id="short-desc-{{ internship.id }}">{{ internship.description|truncatewords:30 }}</span>
+                    <span id="full-desc-{{ internship.id }}" class="d-none">{{ internship.description }}</span>
+                    {% if internship.description|wordcount > 30 %}
+                    <a href="javascript:void(0);" onclick="document.getElementById('short-desc-{{ internship.id }}').classList.add('d-none'); document.getElementById('full-desc-{{ internship.id }}').classList.remove('d-none'); this.classList.add('d-none');" class="text-decoration-none ms-1">Read more...</a>
+                    {% endif %}
+                </p>
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <small class="text-muted"><i class="bi bi-geo-alt"></i> <strong>Location:</strong></small>
+                        <p class="mb-0">{{ internship.location }}</p>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted"><i class="bi bi-cash-coin"></i> <strong>Stipend:</strong></small>
+                        <p class="mb-0">₹{{ internship.stipend }}/month</p>
+                    </div>
+                </div>
+                <small class="text-danger"><i class="bi bi-calendar"></i> Deadline: {{ internship.deadline }}</small>
+                <div class="mt-3">
+                    {% if internship in already_applied %}
+                        <button class="btn btn-secondary btn-sm w-100" disabled>
+                            <i class="bi bi-check"></i> Already Applied
+                        </button>
+                    {% elif internship.deadline < today %}
+                        <button class="btn btn-secondary btn-sm w-100" disabled>
+                            <i class="bi bi-x-circle"></i> Deadline Reached
+                        </button>
+                    {% elif has_accepted %}
+                        <button class="btn btn-secondary btn-sm w-100" disabled>
+                            <i class="bi bi-lock-fill"></i> Unavailable (Offer Accepted)
+                        </button>
+                    {% else %}
+                        <a href="{% url 'apply_internship' internship.id %}" class="btn btn-primary btn-sm w-100">
+                            <i class="bi bi-file-earmark-arrow-up"></i> Apply Now
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info text-center">
+    <i class="bi bi-info-circle"></i> No internships available at the moment.
+</div>
+{% endif %}
+
+<!-- My Applications -->
+<h2 class="mt-5 mb-4"><i class="bi bi-file-earmark-check"></i> My Applications</h2>
+{% if applications %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th><i class="bi bi-briefcase"></i> Internship</th>
+                <th><i class="bi bi-building"></i> Company</th>
+                <th><i class="bi bi-tag"></i> Status</th>
+                <th><i class="bi bi-calendar"></i> Date Applied</th>
+                <th><i class="bi bi-gear"></i> Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for application in applications %}
+            <tr>
+                <td><strong>{{ application.internship.title }}</strong></td>
+                <td>{{ application.internship.company.username }}</td>
+                <td>
+                    {% if application.status == 'applied' %}
+                        <span class="badge bg-info"><i class="bi bi-hourglass-split"></i> {{ application.status }}</span>
+                    {% elif application.status == 'shortlisted' %}
+                        <span class="badge bg-warning"><i class="bi bi-star"></i> {{ application.status }}</span>
+                    {% elif application.status == 'selected' %}
+                        <span class="badge bg-success"><i class="bi bi-check-circle"></i> {{ application.status }}</span>
+                    {% elif application.status == 'accepted' %}
+                        <span class="badge" style="background-color: #6f42c1;"><i class="bi bi-trophy"></i> {{ application.status }}</span>
+                    {% elif application.status == 'withdrawn' %}
+                        <span class="badge bg-secondary"><i class="bi bi-dash-circle"></i> {{ application.status }}</span>
+                    {% else %}
+                        <span class="badge bg-danger"><i class="bi bi-x-circle"></i> {{ application.status }}</span>
+                    {% endif %}
+                    {% if application.rejection_reason %}
+                        <div class="small text-muted mt-1"><i class="bi bi-info-circle"></i> {{ application.rejection_reason }}</div>
+                    {% endif %}
+                </td>
+                <td>{{ application.applied_at|date:"d M Y" }}</td>
+                <td>
+                    {% if application.status == 'selected' and not has_accepted %}
+                        <a href="{% url 'accept_offer' application.id %}" class="btn btn-sm btn-success w-100 mb-1">
+                            <i class="bi bi-check2-all"></i> Accept Offer
+                        </a>
+                        {% if application.offer_deadline %}
+                            <div class="small text-danger fw-bold mt-1 text-center"><i class="bi bi-alarm"></i> Deadline: {{ application.offer_deadline|date:"d M Y, h:i A" }}</div>
+                        {% endif %}
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info text-center">
+    <i class="bi bi-info-circle"></i> You haven't applied for any internships yet.
+</div>
+{% endif %}
+{% endblock %}
